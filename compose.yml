@@ -17,17 +17,29 @@ services:
       retries: 20
 
   api-a:
-    build: /apps/api
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
     image: posts-api:lab06
+    env_file:
+      - ./apps/api/.env
     environment:
       DATABASE_URL: postgresql://course:classroom@db:5432/posts
+      API_PORT: 3001
+      ALLOWED_ORIGIN: http://localhost:8086
+      NODE_ENV: production
     depends_on:
       db:
         condition: service_healthy
   api-b:
     image: posts-api:lab06
+    env_file:
+      - ./apps/api/.env
     environment:
       DATABASE_URL: postgresql://course:classroom@db:5432/posts
+      API_PORT: 3001
+      ALLOWED_ORIGIN: http://localhost:8086
+      NODE_ENV: production
     depends_on:
       db:
         condition: service_healthy
@@ -39,9 +51,14 @@ services:
     depends_on: [ api-a, api-b ]
 
   frontend:
-    build: ./apps/ui
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
     volumes:
-      - ./frontend/app:/app/app:ro
+      - ./apps/web/app:/workspace/apps/web/app:ro
+    environment:
+      API_SERVER_BASE: http://proxy
+    depends_on: [ proxy ]
     healthcheck:
       test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/" ]
       interval: 3s

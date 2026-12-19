@@ -1,12 +1,7 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
-import { postsTable } from "./schema";
+import { env } from "../config/env";
+import * as schema from "./schema/index";
 
-const connectionString = process.env.DATABASE_URL;
-if (!connectionString) throw new Error("DATABASE_URL fehlt");
-
-const pool = new Pool({ connectionString });
-export const db = drizzle({
-    client: pool,
-    schema: { posts: postsTable },
-});
+export const pool = new Pool({ connectionString: env.DATABASE_URL, max: 10 });
+export const db = drizzle({ client: pool, schema });

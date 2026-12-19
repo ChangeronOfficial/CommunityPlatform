@@ -1,0 +1,13 @@
+{
+    "name": "community-platform",
+    "version": "1.0.0",
+    "private": true,
+    "workspaces": ["apps/api", "apps/web"],
+    "scripts": {
+        "dev": "bun ./scripts/dev.ts",
+        "dev:api": "bun run --cwd apps/api dev",
+        "dev:web": "bun run --cwd apps/web dev",
+        "test": "bun run --cwd apps/api test",
+        "typecheck": "bun run --cwd apps/api typecheck && bun run --cwd apps/web typecheck"
+    }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@myapp/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev --no-fork --host 0.0.0.0 --port 3000",
+    "build": "nuxt build",
+    "typecheck": "nuxt typecheck"
+  },
+  "dependencies": {
+    "@elysia/eden": "^1.4.10",
+    "@myapp/api": "workspace:*",
+    "nuxt": "4.7.1",
+    "vue": "^3.5.0",
+    "vue-router": "^5.7.3"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.4.2"
+  }
+}

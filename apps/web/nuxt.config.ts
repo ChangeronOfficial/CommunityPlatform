@@ -1,7 +1,10 @@
 export default defineNuxtConfig({
-  ssr: false,
-  devtools: { enabled: false },
   compatibilityDate: '2026-01-01',
   app: { head: { title: 'Campus · Beiträge', htmlAttrs: { lang: 'de-CH' } } },
-  vite: { server: { watch: { usePolling: true, interval: 800 } } }
+  runtimeConfig: {
+    apiServerBase: process.env.API_SERVER_BASE || 'http://localhost:3001',
+    public: {
+      apiBase: ''
+    }
+  }
 })

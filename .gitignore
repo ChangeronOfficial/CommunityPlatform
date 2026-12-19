@@ -1,0 +1,11 @@
+node_modules
+.nuxt
+.output
+dist
+coverage
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.task-tmp
+.task-cache

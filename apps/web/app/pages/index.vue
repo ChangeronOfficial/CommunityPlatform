@@ -1,17 +1,21 @@
 <script setup lang="ts">
-import './style.css'
-import { loadPosts, publishPost, signIn } from './api'
-import type { Post } from './api'
+definePageMeta({ middleware: 'auth' })
 
-const title = 'Campus'
-const username = ref('')
-const password = ref('')
-const token = ref('')
+const { setUser } = useAuth()
+const { loadPosts, publishPost, signOut: requestSignOut } = useApi()
+
 const draft = ref('')
-const posts = ref<Post[]>([])
+const posts = ref<Awaited<ReturnType<typeof loadPosts>>>([])
 const loaded = ref(false)
 const busy = ref(false)
 const message = ref('')
+
+function isUnauthorized(error: unknown) {
+  return typeof error === 'object'
+    && error !== null
+    && 'statusCode' in error
+    && error.statusCode === 401
+}
 
 async function refresh() {
   posts.value = await loadPosts()
@@ -22,6 +26,7 @@ async function run(action: () => Promise<void>) {
   if (busy.value) return
   busy.value = true
   message.value = ''
+
   try {
     await action()
   } catch (error) {
@@ -31,30 +36,29 @@ async function run(action: () => Promise<void>) {
   }
 }
 
-async function login() {
-  try {
-    token.value = await signIn(username.value, password.value)
-  } finally {
-    password.value = ''
-  }
-}
-
-function logout() {
-  token.value = ''
-  username.value = ''
-  draft.value = ''
-  message.value = ''
-}
-
 async function publish() {
   try {
-    await publishPost(draft.value.trim(), token.value)
+    await publishPost(draft.value.trim())
   } catch (error) {
-    if (error instanceof Error && error.message.startsWith('401')) token.value = ''
+    if (isUnauthorized(error)) {
+      setUser(null)
+      await navigateTo('/login')
+      return
+    }
     throw error
   }
+
   draft.value = ''
   await refresh()
+}
+
+async function logout() {
+  try {
+    await requestSignOut()
+  } finally {
+    setUser(null)
+  }
+  await navigateTo('/login')
 }
 
 onMounted(() => run(refresh))
@@ -63,23 +67,11 @@ onMounted(() => run(refresh))
 <template>
   <main>
     <header>
-      <h1>{{ title }}</h1>
-      <button v-if="token" class="link" :disabled="busy" @click="logout">Abmelden</button>
+      <h1>Campus</h1>
+      <button class="link" :disabled="busy" @click="logout">Abmelden</button>
     </header>
-    <form v-if="!token" @submit.prevent="run(login)">
-      <h2>Anmelden</h2>
-      <div class="login">
-        <label>Benutzername
-          <input v-model="username" autocomplete="username" required>
-        </label>
-        <label>Passwort
-          <input v-model="password" type="password" autocomplete="current-password" required>
-        </label>
-        <button :disabled="busy">Anmelden</button>
-      </div>
-    </form>
-    <form v-else @submit.prevent="run(publish)">
-      <label>Neuer Beitrag von {{ username }}
+    <form @submit.prevent="run(publish)">
+      <label>Neuer Beitrag
         <textarea v-model="draft" rows="3" maxlength="280" required></textarea>
       </label>
       <div class="actions">
@@ -90,7 +82,6 @@ onMounted(() => run(refresh))
     <p v-if="message" role="alert">{{ message }}</p>
     <section>
       <div class="actions">
-        <!-- Task 2b: Show the number of loaded posts beside the heading. -->
         <h2>Beiträge ({{ posts.length }})</h2>
         <button class="link" :disabled="busy" @click="run(refresh)">Neu laden</button>
       </div>
